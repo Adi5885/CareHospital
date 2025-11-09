@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeArena - Online Coding Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/monaco-editor@0.44.0/min/vs/loader.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .monaco-editor { border-radius: 8px; overflow: hidden; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .code-output { font-family: 'Courier New', monospace; background: #1e1e1e; color: #d4d4d4; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold text-gray-900">
+                        &lt; &gt; CodeArena
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <button class="text-sm font-medium text-blue-600" onclick="showTab('problems')">Problems</button>
+                    <button class="text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showTab('contests')">Contests</button>
+                    <button class="text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showTab('practice')">Practice</button>
+                    <button class="text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showTab('leaderboard')">Leaderboard</button>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative hidden md:block">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="Search problems..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64">
+                    </div>
+                    <div id="userSection">
+                        <button id="signInBtn" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors" onclick="signOut()">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-200">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center space-x-8">
+                    <button class="py-3 px-1 text-sm font-medium border-b-2 border-gray-900 text-gray-900" onclick="showTab('home')">Home</button>
+                    <button class="py-3 px-1 text-sm font-medium border-b-2 border-gray-900 text-gray-900" onclick="showTab('problems')">Problems</button>
+                    <button class="py-3 px-1 text-sm font-medium border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300" onclick="showTab('code-editor')">Code Editor</button>
+                    <button class="py-3 px-1 text-sm font-medium border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300" onclick="showTab('dashboard')">Dashboard</button>
+                    <button class="py-3 px-1 text-sm font-medium border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300" onclick="showTab('contests')">Contests</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="content">
+        <!-- Problems Tab -->
+        <div id="problems" class="tab-content active">
+            <div class="container mx-auto px-4 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Problem Set</h1>
+                    <p class="text-gray-600">Solve coding problems to improve your algorithmic thinking</p>
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                    <div class="flex flex-col lg:flex-row gap-4 items-center">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" placeholder="Search problems..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full">
+                        </div>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option>All Difficulties</option>
+                            <option>Easy</option>
+                            <option>Medium</option>
+                            <option>Hard</option>
+                        </select>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option>All Categories</option>
+                            <option>Array</option>
+                            <option>String</option>
+                            <option>Tree</option>
+                            <option>Stack</option>
+                            <option>Dynamic Programming</option>
+                            <option>Graph</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Problem List -->
+                <div class="space-y-4" id="problemList">
+                    <!-- Problems will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Code Editor Tab -->
+        <div id="code-editor" class="tab-content">
+            <div class="container mx-auto px-4 py-8">
+                <div class="bg-white rounded-lg shadow-lg">
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                        <div class="flex items-center space-x-4">
+                            <h2 class="text-xl font-semibold text-gray-900" id="problem-title">1. Two Sum</h2>
+                            <select id="language-select" class="px-3 py-1 border border-gray-300 rounded-md text-sm">
+                                <option value="javascript">JavaScript</option>
+                                <option value="python">Python</option>
+                                <option value="java">Java</option>
+                                <option value="cpp">C++</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button class="flex items-center space-x-1 px-3 py-1 text-sm text-gray-600 hover:text-gray-900" onclick="resetCode()">
+                                <i class="fas fa-redo"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex">
+                        <div class="flex-1">
+                            <div id="editor" style="height: 400px;"></div>
+                            <div class="p-4 border-t border-gray-200 bg-gray-50">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <button class="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onclick="runCode()">
+                                            <i class="fas fa-play"></i>
+                                            <span>Run Code</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" onclick="submitCode()">
+                                            <i class="fas fa-bolt"></i>
+                                            <span>Submit</span>
+                                        </button>
+                                    </div>
+                                    <div id="execution-stats" class="flex items-center space-x-4 text-sm text-gray-600" style="display: none;">
+                                        <span>Execution Time: <span id="exec-time">45ms</span></span>
+                                        <span>Memory: <span id="memory-usage">38.5MB</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Code Output -->
+                            <div id="codeOutput" class="p-4 bg-gray-900 text-green-400 font-mono text-sm" style="display: none;">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-semibold">Output:</span>
+                                    <button onclick="clearOutput()" class="text-gray-400 hover:text-white">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div id="outputContent"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-96 border-l border-gray-200">
+                            <div class="flex border-b border-gray-200">
+                                <button class="flex-1 px-4 py-2 text-sm font-medium text-blue-600 border-b-2 border-blue-600" onclick="showEditorTab('problem')">Problem</button>
+                                <button class="flex-1 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showEditorTab('testcases')">Test Cases</button>
+                                <button class="flex-1 px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showEditorTab('results')">Results</button>
+                            </div>
+                            <div class="p-4">
+                                <div id="problem-description" class="editor-tab-content active">
+                                    <h3 class="font-semibold text-gray-900 mb-4">Problem Description</h3>
+                                    <p class="text-gray-600 text-sm mb-4" id="problemDesc">
+                                        Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
+                                    </p>
+                                    <div class="mb-4">
+                                        <h4 class="font-medium text-gray-900 mb-2">Example 1:</h4>
+                                        <div class="bg-gray-50 p-3 rounded text-sm" id="problemExample">
+                                            <p><strong>Input:</strong> nums = [2,7,11,15], target = 9</p>
+                                            <p><strong>Output:</strong> [0,1]</p>
+                                            <p><strong>Explanation:</strong> Because nums[0] + nums[1] == 9, we return [0, 1].</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="test-cases" class="editor-tab-content" style="display: none;">
+                                    <h3 class="font-semibold text-gray-900 mb-4">Test Cases</h3>
+                                    <div class="space-y-3" id="testCasesList">
+                                        <!-- Test cases will be loaded here -->
+                                    </div>
+                                </div>
+                                
+                                <div id="results" class="editor-tab-content" style="display: none;">
+                                    <h3 class="font-semibold text-gray-900 mb-4">Execution Results</h3>
+                                    <div class="space-y-3" id="resultsList">
+                                        <!-- Results will be shown here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice Tab -->
+        <div id="practice" class="tab-content">
+            <div class="container mx-auto px-4 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Practice Mode</h1>
+                    <p class="text-gray-600">Practice coding problems by category and difficulty</p>
+                </div>
+
+                <!-- Practice Categories -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-layer-group text-blue-600 text-xl"></i>
+                            <h3 class="text-lg font-semibold text-gray-900">Arrays</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">Master array manipulation and algorithms</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">15 problems</span>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700" onclick="startPractice('arrays')">
+                                Start Practice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-link text-green-600 text-xl"></i>
+                            <h3 class="text-lg font-semibold text-gray-900">Strings</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">String manipulation and pattern matching</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">12 problems</span>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700" onclick="startPractice('strings')">
+                                Start Practice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-tree text-yellow-600 text-xl"></i>
+                            <h3 class="text-lg font-semibold text-gray-900">Trees</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">Binary trees, BST, and tree traversal</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">10 problems</span>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700" onclick="startPractice('trees')">
+                                Start Practice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-project-diagram text-purple-600 text-xl"></i>
+                            <h3 class="text-lg font-semibold text-gray-900">Graphs</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">Graph algorithms and traversal</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">8 problems</span>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700" onclick="startPractice('graphs')">
+                                Start Practice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-cube text-red-600 text-xl"></i>
+                            <h3 class="text-lg font-semibold text-gray-900">Dynamic Programming</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">Optimization and memoization</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">6 problems</span>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700" onclick="startPractice('dp')">
+                                Start Practice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-sort text-indigo-600 text-xl"></i>
+                            <h3 class="text-lg font-semibold text-gray-900">Sorting</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">Sorting algorithms and techniques</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">7 problems</span>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700" onclick="startPractice('sorting')">
+                                Start Practice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div id="leaderboard" class="tab-content">
+            <div class="container mx-auto px-4 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Leaderboard</h1>
+                    <p class="text-gray-600">Top performers and rankings</p>
+                </div>
+
+                <!-- Leaderboard Tabs -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div class="flex border-b border-gray-200">
+                        <button class="flex-1 px-6 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600" onclick="showLeaderboardTab('global')">
+                            Global Rankings
+                        </button>
+                        <button class="flex-1 px-6 py-3 text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showLeaderboardTab('weekly')">
+                            Weekly Contest
+                        </button>
+                        <button class="flex-1 px-6 py-3 text-sm font-medium text-gray-600 hover:text-gray-900" onclick="showLeaderboardTab('monthly')">
+                            Monthly Challenge
+                        </button>
+                    </div>
+
+                    <div class="p-6">
+                        <div id="global-leaderboard" class="leaderboard-tab active">
+                            <div class="space-y-4">
+                                <!-- Top 3 -->
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                                    <div class="text-center p-4 bg-yellow-50 rounded-lg border-2 border-yellow-200">
+                                        <div class="text-2xl font-bold text-yellow-600 mb-2">🥇</div>
+                                        <h3 class="font-semibold text-gray-900">Alex Johnson</h3>
+                                        <p class="text-sm text-gray-600">2,847 points</p>
+                                        <p class="text-xs text-gray-500">156 problems solved</p>
+                                    </div>
+                                    <div class="text-center p-4 bg-gray-50 rounded-lg border-2 border-gray-200">
+                                        <div class="text-2xl font-bold text-gray-600 mb-2">🥈</div>
+                                        <h3 class="font-semibold text-gray-900">Sarah Chen</h3>
+                                        <p class="text-sm text-gray-600">2,734 points</p>
+                                        <p class="text-xs text-gray-500">142 problems solved</p>
+                                    </div>
+                                    <div class="text-center p-4 bg-orange-50 rounded-lg border-2 border-orange-200">
+                                        <div class="text-2xl font-bold text-orange-600 mb-2">🥉</div>
+                                        <h3 class="font-semibold text-gray-900">Mike Rodriguez</h3>
+                                        <p class="text-sm text-gray-600">2,591 points</p>
+                                        <p class="text-xs text-gray-500">138 problems solved</p>
+                                    </div>
+                                </div>
+
+                                <!-- Full Rankings -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex items-center space-x-4">
+                                            <span class="font-bold text-gray-900">4</span>
+                                            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">E</div>
+                                            <span class="font-medium text-gray-900">Emily Wang</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="font-semibold text-gray-900">2,456 points</p>
+                                            <p class="text-sm text-gray-600">134 problems</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex items-center space-x-4">
+                                            <span class="font-bold text-gray-900">5</span>
+                                            <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center text-white text-sm font-bold">D</div>
+                                            <span class="font-medium text-gray-900">David Kim</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="font-semibold text-gray-900">2,389 points</p>
+                                            <p class="text-sm text-gray-600">129 problems</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex items-center space-x-4">
+                                            <span class="font-bold text-gray-900">6</span>
+                                            <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm font-bold">L</div>
+                                            <span class="font-medium text-gray-900">Lisa Park</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="font-semibold text-gray-900">2,234 points</p>
+                                            <p class="text-sm text-gray-600">127 problems</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="weekly-leaderboard" class="leaderboard-tab" style="display: none;">
+                            <p class="text-gray-600">Weekly contest leaderboard coming soon...</p>
+                        </div>
+
+                        <div id="monthly-leaderboard" class="leaderboard-tab" style="display: none;">
+                            <p class="text-gray-600">Monthly challenge leaderboard coming soon...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other tabs -->
+        <div id="home" class="tab-content">
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50">
+                <div class="container mx-auto px-4 py-16">
+                    <div class="text-center mb-16">
+                        <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+                            Master Coding Skills with
+                            <span class="text-blue-600"> CodeArena</span>
+                        </h1>
+                        <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                            Join thousands of developers solving algorithmic challenges, 
+                            participating in contests, and improving their problem-solving skills.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors" onclick="showTab('problems')">
+                                Start Solving Problems
+                            </button>
+                            <button class="border border-blue-600 text-blue-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-50 transition-colors" onclick="showTab('contests')">
+                                View Contests
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="contests" class="tab-content">
+            <div class="container mx-auto px-4 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Active Contests</h1>
+                    <p class="text-gray-600">Participate in timed coding competitions</p>
+                </div>
+                <p class="text-gray-600">Contest system coming soon...</p>
+            </div>
+        </div>
+
+        <div id="dashboard" class="tab-content">
+            <div class="container mx-auto px-4 py-8">
+                <h1 class="text-3xl font-bold text-gray-900 mb-6">Dashboard</h1>
+                <p class="text-gray-600">Dashboard coming soon...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editor;
+        let currentProblem = 1;
+        let problems = [
+            {
+                id: 1,
+                title: 'Two Sum',
+                difficulty: 'Easy',
+                category: 'Array',
+                description: 'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.',
+                example: {
+                    input: 'nums = [2,7,11,15], target = 9',
+                    output: '[0,1]',
+                    explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].'
+                },
+                successRate: 45.2,
+                isCompleted: false
+            },
+            {
+                id: 2,
+                title: 'Binary Tree Inorder Traversal',
+                difficulty: 'Medium',
+                category: 'Tree',
+                description: 'Given the root of a binary tree, return the inorder traversal of its nodes\' values.',
+                example: {
+                    input: 'root = [1,null,2,3]',
+                    output: '[1,3,2]',
+                    explanation: 'Inorder traversal visits nodes in left-root-right order.'
+                },
+                successRate: 67.8,
+                isCompleted: false
+            },
+            {
+                id: 3,
+                title: 'Valid Parentheses',
+                difficulty: 'Easy',
+                category: 'Stack',
+                description: 'Given a string containing just the characters \'(\', \')\', \'{\', \'}\', \'[\' and \']\', determine if the input string is valid.',
+                example: {
+                    input: 's = "()"',
+                    output: 'true',
+                    explanation: 'The string contains valid parentheses.'
+                },
+                successRate: 38.9,
+                isCompleted: false
+            },
+            {
+                id: 4,
+                title: 'Maximum Subarray',
+                difficulty: 'Medium',
+                category: 'Array',
+                description: 'Find the contiguous subarray within an array which has the largest sum.',
+                example: {
+                    input: 'nums = [-2,1,-3,4,-1,2,1,-5,4]',
+                    output: '6',
+                    explanation: 'The subarray [4,-1,2,1] has the largest sum 6.'
+                },
+                successRate: 41.7,
+                isCompleted: false
+            },
+            {
+                id: 5,
+                title: 'Climbing Stairs',
+                difficulty: 'Easy',
+                category: 'Dynamic Programming',
+                description: 'You are climbing a stair case. It takes n steps to reach to the top. Each time you can either climb 1 or 2 steps.',
+                example: {
+                    input: 'n = 3',
+                    output: '3',
+                    explanation: 'There are three ways to climb to the top: 1+1+1, 1+2, 2+1.'
+                },
+                successRate: 48.3,
+                isCompleted: false
+            }
+        ];
+
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadProblems();
+            initializeEditor();
+        });
+
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.isLoggedIn) {
+                document.getElementById('signInBtn').textContent = user.name;
+                document.getElementById('signInBtn').onclick = signOut;
+            } else {
+                window.location.href = 'login.html';
+            }
+        }
+
+        function signOut() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        function loadProblems() {
+            const problemList = document.getElementById('problemList');
+            problemList.innerHTML = '';
+
+            problems.forEach(problem => {
+                const problemDiv = document.createElement('div');
+                problemDiv.className = 'bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow';
+                problemDiv.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-4 flex-1">
+                            <div class="mt-1">
+                                ${problem.isCompleted ? 
+                                    '<i class="fas fa-check-circle text-green-500"></i>' : 
+                                    '<i class="far fa-circle text-gray-300"></i>'
+                                }
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <h3 class="text-lg font-semibold text-gray-900">${problem.id}. ${problem.title}</h3>
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(problem.difficulty)}">${problem.difficulty}</span>
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">${problem.category}</span>
+                                </div>
+                                <p class="text-gray-600 mb-3">${problem.description}</p>
+                                <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                    <div class="flex items-center space-x-1">
+                                        <i class="fas fa-chart-bar"></i>
+                                        <span>${problem.successRate}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors" onclick="openCodeEditor(${problem.id}, '${problem.title}')">
+                            Solve
+                        </button>
+                    </div>
+                `;
+                problemList.appendChild(problemDiv);
+            });
+        }
+
+        function getDifficultyColor(difficulty) {
+            switch (difficulty) {
+                case 'Easy': return 'bg-green-100 text-green-700';
+                case 'Medium': return 'bg-yellow-100 text-yellow-700';
+                case 'Hard': return 'bg-red-100 text-red-700';
+                default: return 'bg-gray-100 text-gray-700';
+            }
+        }
+
+        function initializeEditor() {
+            require.config({ paths: { vs: 'https://unpkg.com/monaco-editor@0.44.0/min/vs' }});
+            require(['vs/editor/editor.main'], function () {
+                editor = monaco.editor.create(document.getElementById('editor'), {
+                    value: `function twoSum(nums, target) {
+    // Your code here
+    return [];
+}
+
+// Test the function
+console.log(twoSum([2, 7, 11, 15], 9)); // Should output [0, 1]
+console.log(twoSum([3, 2, 4], 6)); // Should output [1, 2]
+console.log(twoSum([3, 3], 6)); // Should output [0, 1]`,
+                    language: 'javascript',
+                    theme: 'vs-dark',
+                    fontSize: 14,
+                    fontFamily: 'JetBrains Mono',
+                    minimap: { enabled: false },
+                    automaticLayout: true
+                });
+            });
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+                tab.style.display = 'none';
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            document.getElementById(tabName).style.display = 'block';
+            
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('border-gray-900', 'text-gray-900');
+                btn.classList.add('border-transparent', 'text-gray-600');
+            });
+            
+            event.target.classList.remove('border-transparent', 'text-gray-600');
+            event.target.classList.add('border-gray-900', 'text-gray-900');
+        }
+
+        function openCodeEditor(problemId, problemTitle) {
+            currentProblem = problemId;
+            const problem = problems.find(p => p.id === problemId);
+            
+            document.getElementById('problem-title').textContent = `${problemId}. ${problemTitle}`;
+            document.getElementById('problemDesc').textContent = problem.description;
+            document.getElementById('problemExample').innerHTML = `
+                <p><strong>Input:</strong> ${problem.example.input}</p>
+                <p><strong>Output:</strong> ${problem.example.output}</p>
+                <p><strong>Explanation:</strong> ${problem.example.explanation}</p>
+            `;
+            
+            showTab('code-editor');
+        }
+
+        function showEditorTab(tabName) {
+            document.querySelectorAll('.editor-tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.getElementById(tabName === 'problem' ? 'problem-description' : tabName === 'testcases' ? 'test-cases' : 'results').style.display = 'block';
+            
+            document.querySelectorAll('#code-editor .flex button').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-blue-600');
+                btn.classList.add('text-gray-600');
+            });
+            event.target.classList.remove('text-gray-600');
+            event.target.classList.add('text-blue-600', 'border-blue-600');
+        }
+
+        function runCode() {
+            const code = editor.getValue();
+            const outputDiv = document.getElementById('codeOutput');
+            const outputContent = document.getElementById('outputContent');
+            
+            try {
+                // Create a safe execution environment
+                const originalConsoleLog = console.log;
+                const logs = [];
+                console.log = (...args) => {
+                    logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+                };
+                
+                // Execute the code
+                eval(code);
+                
+                // Restore console.log
+                console.log = originalConsoleLog;
+                
+                // Display output
+                outputContent.innerHTML = logs.map(log => `<div>${log}</div>`).join('');
+                outputDiv.style.display = 'block';
+                
+                // Show execution stats
+                document.getElementById('execution-stats').style.display = 'flex';
+                
+            } catch (error) {
+                outputContent.innerHTML = `<div class="text-red-400">Error: ${error.message}</div>`;
+                outputDiv.style.display = 'block';
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('codeOutput').style.display = 'none';
+            document.getElementById('outputContent').innerHTML = '';
+        }
+
+        function submitCode() {
+            alert('Solution submitted successfully!');
+        }
+
+        function resetCode() {
+            const problem = problems.find(p => p.id === currentProblem);
+            editor.setValue(`function ${problem.title.toLowerCase().replace(/\s+/g, '')}(nums, target) {
+    // Your code here
+    return [];
+}
+
+// Test the function
+console.log(${problem.title.toLowerCase().replace(/\s+/g, '')}([2, 7, 11, 15], 9));`);
+        }
+
+        function startPractice(category) {
+            alert(`Starting practice for ${category} category!`);
+            showTab('problems');
+        }
+
+        function showLeaderboardTab(tab) {
+            document.querySelectorAll('.leaderboard-tab').forEach(t => t.style.display = 'none');
+            document.getElementById(`${tab}-leaderboard`).style.display = 'block';
+            
+            document.querySelectorAll('#leaderboard .flex button').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-blue-600');
+                btn.classList.add('text-gray-600');
+            });
+            event.target.classList.remove('text-gray-600');
+            event.target.classList.add('text-blue-600', 'border-blue-600');
+        }
+
+        // Language change handler
+        document.getElementById('language-select').addEventListener('change', function() {
+            const language = this.value;
+            const codeMap = {
+                'javascript': `function twoSum(nums, target) {
+    // Your code here
+    return [];
+}`,
+                'python': `def two_sum(nums, target):
+    # Your code here
+    return []`,
+                'java': `class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // Your code here
+        return new int[]{};
+    }
+}`,
+                'cpp': `class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        // Your code here
+        return {};
+    }
+};`
+            };
+            
+            monaco.editor.setModelLanguage(editor.getModel(), language);
+            editor.setValue(codeMap[language] || codeMap['javascript']);
+        });
+    </script>
+</body>
+</html>
