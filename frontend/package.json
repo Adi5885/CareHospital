@@ -1,6 +1,5 @@
 {
-<<<<<<< HEAD
-  "name": "practice",
+  "name": "carehospital-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,6 +12,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.1.12",
     "@types/react-toastify": "^4.0.2",
+    "autoprefixer": "^10.4.21",
     "axios": "^1.11.0",
     "express-async-handler": "^1.2.0",
     "lucide-react": "^0.540.0",
@@ -40,15 +40,3 @@
     "vite": "^7.1.2"
   }
 }
-=======
-  "name": "codearena-frontend",
-  "version": "1.0.0",
-  "scripts": {
-    "dev": "npx http-server . -p 3000 -c-1",
-    "start": "npx http-server . -p 3000 -c-1"
-  },
-  "devDependencies": {
-    "http-server": "^14.1.1"
-  }
-}
->>>>>>> a3a576edf547ceb3eb5abf110559ff95f94e3e75

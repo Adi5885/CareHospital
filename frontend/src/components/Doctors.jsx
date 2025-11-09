@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import { Star, Calendar, Clock, Award } from "lucide-react";
 import BookingModal from "./BookingModal";
+import { doctorService } from "../api/services";
+import { toast } from "react-toastify";
 
 function Doctors() {
   const [doctors, setDoctors] = useState([]);
@@ -11,17 +12,20 @@ function Doctors() {
   const [showBookingModal, setShowBookingModal] = useState(false);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:5000/api/doctors")
-      .then((res) => {
-        setDoctors(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-      });
+    fetchDoctors();
   }, []);
+
+  const fetchDoctors = async () => {
+    try {
+      const { data } = await doctorService.getAllDoctors();
+      setDoctors(data);
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to load doctors");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading) {
     return (

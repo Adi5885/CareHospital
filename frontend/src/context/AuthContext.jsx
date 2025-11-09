@@ -1,5 +1,6 @@
 // src/context/AuthContext.jsx
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { authService } from "../api/services";
 
 // Create context
 const AuthContext = createContext(null);
@@ -13,6 +14,7 @@ function useAuth() {
 function AuthProvider({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   // Check token when app loads
   useEffect(() => {
@@ -22,6 +24,7 @@ function AuthProvider({ children }) {
       setIsLoggedIn(true);
       setUser(JSON.parse(userData));
     }
+    setLoading(false);
   }, []);
 
   const login = (token, userData) => {
@@ -42,7 +45,7 @@ function AuthProvider({ children }) {
     return user && user.role === "admin";
   };
 
-  const value = { isLoggedIn, user, login, logout, isAdmin };
+  const value = { isLoggedIn, user, login, logout, isAdmin, loading };
 
   return (
     <AuthContext.Provider value={value}>

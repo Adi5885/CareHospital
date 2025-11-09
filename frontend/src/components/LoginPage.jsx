@@ -2,43 +2,38 @@ import { useState } from "react";
 import { Eye, EyeClosed } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { authService } from "../api/services";
+import { toast } from "react-toastify";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const API_URL = "http://localhost:5000/api/users";
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        login(data.token, data.user); // ✅ update context with user data
-        alert(`✅ Welcome ${data.user.name}!`);
-        // Redirect based on role
-        if (data.user.role === "admin") {
-          navigate("/admin/dashboard");
-        } else {
-          navigate("/");
-        }
+      const { data } = await authService.login({ email, password });
+      
+      login(data.token, data.user);
+      toast.success(`Welcome ${data.user.name}!`);
+      
+      // Redirect based on role
+      if (data.user.role === "admin") {
+        navigate("/admin/dashboard");
       } else {
-        alert(`❌ ${data.message || "Invalid credentials"}`);
+        navigate("/");
       }
     } catch (error) {
       console.error(error);
-      alert("⚠️ Something went wrong. Try again later.");
+      toast.error(error.response?.data?.message || "Invalid credentials");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,9 +81,10 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full py-2 rounded-xl text-xl bg-indigo-600 text-white hover:bg-indigo-700 transition"
+            disabled={loading}
+            className="w-full py-2 rounded-xl text-xl bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
