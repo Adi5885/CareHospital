@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "practice",
   "private": true,
   "version": "0.0.0",
@@ -39,3 +40,15 @@
     "vite": "^7.1.2"
   }
 }
+=======
+  "name": "codearena-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npx http-server . -p 3000 -c-1",
+    "start": "npx http-server . -p 3000 -c-1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
+>>>>>>> a3a576edf547ceb3eb5abf110559ff95f94e3e75

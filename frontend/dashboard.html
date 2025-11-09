@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CodeArena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-2xl font-bold text-gray-900">
+                        &lt; &gt; CodeArena
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Platform
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-6xl mx-auto p-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <i class="fas fa-code text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-gray-900" id="problemsSolved">0</div>
+                        <div class="text-sm text-gray-500">Problems Solved</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full">
+                        <i class="fas fa-star text-green-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-gray-900" id="totalPoints">0</div>
+                        <div class="text-sm text-gray-500">Total Points</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-orange-100 rounded-full">
+                        <i class="fas fa-fire text-orange-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-gray-900" id="currentStreak">0</div>
+                        <div class="text-sm text-gray-500">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-purple-100 rounded-full">
+                        <i class="fas fa-trophy text-purple-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-gray-900" id="userRank">Beginner</div>
+                        <div class="text-sm text-gray-500">Current Rank</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                <div id="recentActivity" class="space-y-3">
+                    <!-- Activity items will be loaded here -->
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="space-y-3">
+                    <a href="index.html" class="block w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 text-center">
+                        <i class="fas fa-code mr-2"></i>Start Coding
+                    </a>
+                    <a href="profile.html" class="block w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 text-center">
+                        <i class="fas fa-user mr-2"></i>View Profile
+                    </a>
+                    <a href="index.html" onclick="showTab('leaderboard')" class="block w-full bg-purple-600 text-white py-3 px-4 rounded-md hover:bg-purple-700 text-center">
+                        <i class="fas fa-trophy mr-2"></i>Leaderboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Chart -->
+        <div class="bg-white rounded-lg shadow p-6 mt-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Weekly Progress</h3>
+            <div class="grid grid-cols-7 gap-2">
+                <div class="text-center">
+                    <div class="bg-blue-200 h-16 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Mon</div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-300 h-20 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Tue</div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-400 h-12 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Wed</div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-500 h-24 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Thu</div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-400 h-16 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Fri</div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-300 h-8 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Sat</div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-200 h-4 rounded mb-2"></div>
+                    <div class="text-xs text-gray-500">Sun</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadDashboard() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = JSON.parse(currentUser);
+            
+            // Update stats
+            document.getElementById('problemsSolved').textContent = user.problemsSolved || 0;
+            document.getElementById('totalPoints').textContent = user.points || 0;
+            document.getElementById('currentStreak').textContent = user.currentStreak || 0;
+            document.getElementById('userRank').textContent = user.rank || 'Beginner';
+
+            // Load recent activity
+            loadRecentActivity();
+        }
+
+        function loadRecentActivity() {
+            const activities = [
+                { icon: 'fa-check-circle', text: 'Solved "Two Sum" problem', time: '2 hours ago', color: 'text-green-600' },
+                { icon: 'fa-fire', text: '7-day streak achieved!', time: 'Yesterday', color: 'text-orange-600' },
+                { icon: 'fa-trophy', text: 'Reached Expert rank', time: '3 days ago', color: 'text-purple-600' },
+                { icon: 'fa-code', text: 'Started "Binary Tree" practice', time: '1 week ago', color: 'text-blue-600' }
+            ];
+
+            const activityContainer = document.getElementById('recentActivity');
+            activityContainer.innerHTML = activities.map(activity => `
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <i class="fas ${activity.icon} ${activity.color}"></i>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-900">${activity.text}</div>
+                        <div class="text-xs text-gray-500">${activity.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>
